@@ -840,27 +840,29 @@
                             </div>
                         </div>
                     `
-          } else if (appType === "music") {
-            title = "WinAmp Player"
-            width = 300
-            height = 200
-            icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 3V13.55C11.41 13.21 10.73 13 10 13C7.79 13 6 14.79 6 17C6 19.21 7.79 21 10 21C12.21 21 14 19.21 14 17V7H18V3H12Z"/></svg>`
-            content = `
-                        <div class="music-player bevel-in">
-                            <div class="song-title" id="song-title-${id}">Generic - Techno_Beat.mp3</div>
-                            <div class="visualizer" id="viz-${id}">
-                                <div class="bar" style="height:20%"></div><div class="bar" style="height:50%"></div>
-                                <div class="bar" style="height:80%"></div><div class="bar" style="height:30%"></div>
-                                <div class="bar" style="height:60%"></div><div class="bar" style="height:90%"></div>
-                                <div class="bar" style="height:40%"></div><div class="bar" style="height:70%"></div>
-                                <div class="bar" style="height:20%"></div><div class="bar" style="height:50%"></div>
-                            </div>
-                            <div class="controls">
-                                <button class="control-btn" onclick="toggleMusic('${id}')">▶ Play</button>
-                                <button class="control-btn" onclick="toggleMusic('${id}')">■ Stop</button>
-                            </div>
-                        </div>
-                    `
+     // --- REPLACE WITH THIS ---
+} else if (appType === 'music') {
+    title = "WinAmp Player";
+    width = 300;
+    height = 200;
+    icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 3V13.55C11.41 13.21 10.73 13 10 13C7.79 13 6 14.79 6 17C6 19.21 7.79 21 10 21C12.21 21 14 19.21 14 17V7H18V3H12Z"/></svg>`;
+    content = `
+        <div class="music-player bevel-in">
+            <div class="song-title" id="song-title-${id}">Select Track</div>
+            <div class="visualizer" id="viz-${id}">
+                <div class="bar" style="height:20%"></div><div class="bar" style="height:50%"></div>
+                <div class="bar" style="height:80%"></div><div class="bar" style="height:30%"></div>
+                <div class="bar" style="height:60%"></div><div class="bar" style="height:90%"></div>
+                <div class="bar" style="height:40%"></div><div class="bar" style="height:70%"></div>
+                <div class="bar" style="height:20%"></div><div class="bar" style="height:50%"></div>
+            </div>
+            <div class="controls" id="controls-${id}" style="display:flex; justify-content:center; gap:5px;">
+                <!-- Controls injected by JS -->
+            </div>
+            <div id="timer-${id}" class="song-timer">00:00</div>
+        </div>
+    `;
+}
           } else if (appType === "minesweeper") {
             title = "Minesweeper"
             width = 210
@@ -929,13 +931,18 @@
             setTimeout(() => initMinesweeper(id), 0)
         }
 
-        close(id) {
-          if (this.windows[id]) {
-            this.windows[id].element.remove()
-            delete this.windows[id]
-            document.getElementById(`task-${id}`).remove()
-          }
+      // --- REPLACE WITH THIS ---
+close(id) {
+    if(this.windows[id]) {
+        // Stop Audio if closing music app
+        if(this.windows[id].appType === 'music' && window.stopMusic) {
+            window.stopMusic(id);
         }
+        this.windows[id].element.remove();
+        delete this.windows[id];
+        document.getElementById(`task-${id}`).remove();
+    }
+}
 
         focus(id) {
           if (!this.windows[id]) return
@@ -1286,28 +1293,119 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height)
       }
 
-      const musicIntervals = {}
-      function initMusic(id) {}
-      function toggleMusic(id) {
-        if (musicIntervals[id]) {
-          clearInterval(musicIntervals[id])
-          delete musicIntervals[id]
-          const bars = document.getElementById(`viz-${id}`).children
-          for (let b of bars) b.style.height = "10%"
-        } else {
-          musicIntervals[id] = setInterval(() => {
-            const viz = document.getElementById(`viz-${id}`)
-            if (!viz) {
-              clearInterval(musicIntervals[id])
-              delete musicIntervals[id]
-              return
-            }
-            const bars = viz.children
-            for (let b of bars)
-              b.style.height = Math.floor(Math.random() * 90) + 10 + "%"
-          }, 100)
-        }
-      }
+    // --- REPLACE WITH THIS ---
+const musicState = {};
+
+function initMusic(id) {
+    // UPDATE THESE FILENAMES TO MATCH YOUR GITHUB REPO
+    const playlist = [
+        { name: "Track 1", src: "music/song1.mp3" },
+        { name: "Track 2", src: "music/song2.mp3" },
+        { name: "Track 3", src: "music/song3.mp3" }
+    ];
+
+    musicState[id] = {
+        audio: new Audio(),
+        playlist: playlist,
+        index: 0,
+        vizInterval: null
+    };
+
+    const state = musicState[id];
+    const audio = state.audio;
+    
+    // Bind Events
+    audio.addEventListener('ended', () => nextTrack(id));
+    audio.addEventListener('timeupdate', () => {
+        const min = Math.floor(audio.currentTime / 60);
+        const sec = Math.floor(audio.currentTime % 60);
+        const el = document.getElementById(`timer-${id}`);
+        if(el) el.innerText = `${min}:${sec.toString().padStart(2,'0')}`;
+    });
+
+    // Render Controls
+    const controls = document.getElementById(`controls-${id}`);
+    controls.innerHTML = `
+        <button class="control-btn" onclick="prevTrack('${id}')">|&lt;</button>
+        <button class="control-btn" onclick="playMusic('${id}')">▶</button>
+        <button class="control-btn" onclick="pauseMusic('${id}')">||</button>
+        <button class="control-btn" onclick="nextTrack('${id}')">&gt;|</button>
+    `;
+
+    loadTrack(id, 0, false);
+}
+
+function loadTrack(id, index, autoPlay) {
+    const state = musicState[id];
+    if(!state) return;
+    
+    // Wrap index
+    if(index < 0) index = state.playlist.length - 1;
+    if(index >= state.playlist.length) index = 0;
+    
+    state.index = index;
+    state.audio.src = state.playlist[index].src;
+    
+    const title = document.getElementById(`song-title-${id}`);
+    if(title) title.innerText = `${index + 1}. ${state.playlist[index].name}`;
+    
+    if(autoPlay) playMusic(id);
+}
+
+window.playMusic = (id) => {
+    const state = musicState[id];
+    if(!state) return;
+    state.audio.play().catch(e => alert("Could not play audio. Check if 'music/' folder exists!"));
+    startVisualizer(id);
+};
+
+window.pauseMusic = (id) => {
+    const state = musicState[id];
+    if(!state) return;
+    state.audio.pause();
+    stopVisualizer(id);
+};
+
+window.stopMusic = (id) => {
+    const state = musicState[id];
+    if(!state) return;
+    state.audio.pause();
+    state.audio.currentTime = 0;
+    stopVisualizer(id);
+    delete musicState[id];
+};
+
+window.nextTrack = (id) => {
+    const state = musicState[id];
+    if(state) loadTrack(id, state.index + 1, true);
+};
+
+window.prevTrack = (id) => {
+    const state = musicState[id];
+    if(state) loadTrack(id, state.index - 1, true);
+};
+
+function startVisualizer(id) {
+    const state = musicState[id];
+    if(state.vizInterval) return;
+    state.vizInterval = setInterval(() => {
+        const viz = document.getElementById(`viz-${id}`);
+        if(!viz) return;
+        Array.from(viz.children).forEach(bar => {
+            bar.style.height = Math.floor(Math.random() * 90) + 10 + '%';
+        });
+    }, 100);
+}
+
+function stopVisualizer(id) {
+    const state = musicState[id];
+    if(state && state.vizInterval) {
+        clearInterval(state.vizInterval);
+        state.vizInterval = null;
+    }
+    const viz = document.getElementById(`viz-${id}`);
+    if(viz) Array.from(viz.children).forEach(bar => bar.style.height = '10%');
+}
 
       // Auto open About
       setTimeout(() => wm.open("about"), 500)
