@@ -1,347 +1,607 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Windows 98 WebOS</title>
     <style>
-        /* --- RESET & FONTS --- */
-        :root {
-            --bg-teal: #008080;
-            --win-gray: #c0c0c0;
-            --win-blue: #000080;
-            --win-blue-grad: #1084d0;
-            --win-text: #000000;
-            --win-white: #ffffff;
-            --win-dark: #808080;
-            --win-darker: #404040;
-            --border-light: #dfdfdf;
-        }
+      /* --- RESET & FONTS --- */
+      :root {
+        --bg-teal: #008080;
+        --win-gray: #c0c0c0;
+        --win-blue: #000080;
+        --win-blue-grad: #1084d0;
+        --win-text: #000000;
+        --win-white: #ffffff;
+        --win-dark: #808080;
+        --win-darker: #404040;
+        --border-light: #dfdfdf;
+      }
 
-        * { box-sizing: border-box; user-select: none; }
-        
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg-teal);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            overflow: hidden;
-            height: 100vh;
-            width: 100vw;
-            cursor: default;
-        }
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
 
-        /* --- UI UTILS (Bevels) --- */
-        .bevel-out {
-            box-shadow: inset 1px 1px #fff, inset -1px -1px #404040, inset 2px 2px #dfdfdf, inset -2px -2px #808080;
-            background: var(--win-gray);
-        }
-        
-        .bevel-in {
-            box-shadow: inset 1px 1px #404040, inset -1px -1px #fff, inset 2px 2px #808080, inset -2px -2px #dfdfdf;
-            background: #fff;
-        }
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg-teal);
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        overflow: hidden;
+        height: 100vh;
+        width: 100vw;
+        cursor: default;
+      }
 
-        .bevel-none { border: 1px solid #000; }
+      /* --- UI UTILS (Bevels) --- */
+      .bevel-out {
+        box-shadow:
+          inset 1px 1px #fff,
+          inset -1px -1px #404040,
+          inset 2px 2px #dfdfdf,
+          inset -2px -2px #808080;
+        background: var(--win-gray);
+      }
 
-        /* --- DESKTOP ICONS --- */
-        #desktop {
-            position: relative;
-            width: 100%;
-            height: calc(100vh - 28px);
-            overflow: hidden;
-        }
+      .bevel-in {
+        box-shadow:
+          inset 1px 1px #404040,
+          inset -1px -1px #fff,
+          inset 2px 2px #808080,
+          inset -2px -2px #dfdfdf;
+        background: #fff;
+      }
 
-        .icon {
-            position: absolute;
-            width: 70px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            cursor: pointer;
-            color: white;
-            font-size: 12px;
-            text-shadow: 1px 1px 0 #000;
-            border: 1px solid transparent;
-        }
+      .bevel-none {
+        border: 1px solid #000;
+      }
 
-        .icon img, .icon svg { width: 32px; height: 32px; margin-bottom: 5px; pointer-events: none; }
-        .icon span { background: transparent; padding: 2px; pointer-events: none; }
-        .icon:active span, .icon.selected span { background: var(--win-blue); }
-        .icon.dragging { opacity: 0.7; }
+      /* --- DESKTOP ICONS --- */
+      #desktop {
+        position: relative;
+        width: 100%;
+        height: calc(100vh - 28px);
+        overflow: hidden;
+      }
 
-        /* --- WINDOW SYSTEM --- */
-        .window {
-            position: absolute;
-            display: flex;
-            flex-direction: column;
-            padding: 3px;
-            font-size: 14px;
-            min-width: 150px;
-            min-height: 100px;
-            /* Animation Props */
-            transition: transform 0.2s cubic-bezier(0.1, 0.9, 0.2, 1), opacity 0.2s ease;
-            transform-origin: bottom left;
-            opacity: 1;
-            transform: scale(1);
-        }
+      .icon {
+        position: absolute;
+        width: 70px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        cursor: pointer;
+        color: white;
+        font-size: 12px;
+        text-shadow: 1px 1px 0 #000;
+        border: 1px solid transparent;
+      }
 
-        .window.minimizing {
-            transform: scale(0) translateY(100px);
-            opacity: 0;
-            pointer-events: none;
-        }
+      .icon img,
+      .icon svg {
+        width: 32px;
+        height: 32px;
+        margin-bottom: 5px;
+        pointer-events: none;
+      }
+      .icon span {
+        background: transparent;
+        padding: 2px;
+        pointer-events: none;
+      }
+      .icon:active span,
+      .icon.selected span {
+        background: var(--win-blue);
+      }
+      .icon.dragging {
+        opacity: 0.7;
+      }
 
-        .title-bar {
-            background: linear-gradient(90deg, var(--win-blue), var(--win-blue-grad));
-            color: white;
-            padding: 3px 4px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-weight: bold;
-            height: 24px;
-        }
+      /* --- WINDOW SYSTEM --- */
+      .window {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        padding: 3px;
+        font-size: 14px;
+        min-width: 150px;
+        min-height: 100px;
+        /* Animation Props */
+        transition:
+          transform 0.2s cubic-bezier(0.1, 0.9, 0.2, 1),
+          opacity 0.2s ease;
+        transform-origin: bottom left;
+        opacity: 1;
+        transform: scale(1);
+      }
 
-        .title-bar.inactive {
-            background: #808080;
-        }
+      .window.minimizing {
+        transform: scale(0) translateY(100px);
+        opacity: 0;
+        pointer-events: none;
+      }
 
-        .title-text {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-        }
+      .title-bar {
+        background: linear-gradient(
+          90deg,
+          var(--win-blue),
+          var(--win-blue-grad)
+        );
+        color: white;
+        padding: 3px 4px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: bold;
+        height: 24px;
+      }
 
-        .title-controls { display: flex; gap: 2px; }
-        
-        .win-btn {
-            width: 16px;
-            height: 14px;
-            background: var(--win-gray);
-            border-top: 1px solid #fff;
-            border-left: 1px solid #fff;
-            border-right: 1px solid #000;
-            border-bottom: 1px solid #000;
-            box-shadow: inset -1px -1px #404040;
-            font-size: 9px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            color: black;
-            cursor: pointer;
-        }
-        
-        .win-btn:active {
-            border-top: 1px solid #000;
-            border-left: 1px solid #000;
-            border-right: 1px solid #fff;
-            border-bottom: 1px solid #fff;
-            box-shadow: none;
-            transform: translate(1px, 1px);
-        }
+      .title-bar.inactive {
+        background: #808080;
+      }
 
-        .window-body {
-            flex: 1;
-            margin-top: 2px;
-            overflow: hidden;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-        }
+      .title-text {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
 
-        /* Resizers */
-        .resizer { position: absolute; }
-        .resizer-r { cursor: e-resize; height: 100%; right: -3px; top: 0; width: 5px; }
-        .resizer-b { cursor: s-resize; width: 100%; bottom: -3px; left: 0; height: 5px; }
-        .resizer-br { cursor: se-resize; width: 10px; height: 10px; right: -3px; bottom: -3px; }
+      .title-controls {
+        display: flex;
+        gap: 2px;
+      }
 
-        /* --- TASKBAR --- */
-        #taskbar {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 28px;
-            background: var(--win-gray);
-            border-top: 1px solid #fff;
-            display: flex;
-            align-items: center;
-            padding: 2px;
-            z-index: 99999;
-        }
+      .win-btn {
+        width: 16px;
+        height: 14px;
+        background: var(--win-gray);
+        border-top: 1px solid #fff;
+        border-left: 1px solid #fff;
+        border-right: 1px solid #000;
+        border-bottom: 1px solid #000;
+        box-shadow: inset -1px -1px #404040;
+        font-size: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: black;
+        cursor: pointer;
+      }
 
-        #start-btn {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            padding: 2px 6px;
-            font-weight: bold;
-            height: 22px;
-            margin-right: 6px;
-            font-size: 13px;
-        }
+      .win-btn:active {
+        border-top: 1px solid #000;
+        border-left: 1px solid #000;
+        border-right: 1px solid #fff;
+        border-bottom: 1px solid #fff;
+        box-shadow: none;
+        transform: translate(1px, 1px);
+      }
 
-        .divider {
-            width: 2px;
-            height: 20px;
-            background: #808080;
-            border-right: 1px solid #fff;
-            margin: 0 4px;
-        }
+      .window-body {
+        flex: 1;
+        margin-top: 2px;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
 
-        #taskbar-list {
-            display: flex;
-            flex: 1;
-            gap: 3px;
-            overflow-x: auto;
-        }
+      /* Resizers */
+      .resizer {
+        position: absolute;
+      }
+      .resizer-r {
+        cursor: e-resize;
+        height: 100%;
+        right: -3px;
+        top: 0;
+        width: 5px;
+      }
+      .resizer-b {
+        cursor: s-resize;
+        width: 100%;
+        bottom: -3px;
+        left: 0;
+        height: 5px;
+      }
+      .resizer-br {
+        cursor: se-resize;
+        width: 10px;
+        height: 10px;
+        right: -3px;
+        bottom: -3px;
+      }
 
-        .taskbar-item {
-            width: 160px;
-            height: 22px;
-            display: flex;
-            align-items: center;
-            padding: 0 5px;
-            font-size: 12px;
-            white-space: nowrap;
-            overflow: hidden;
-            cursor: pointer;
-            text-align: left;
-        }
+      /* --- TASKBAR --- */
+      #taskbar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 28px;
+        background: var(--win-gray);
+        border-top: 1px solid #fff;
+        display: flex;
+        align-items: center;
+        padding: 2px;
+        z-index: 99999;
+      }
 
-        .taskbar-item.active {
-            background: #dfdfdf;
-            box-shadow: inset 1px 1px #404040, inset -1px -1px #fff;
-            font-weight: bold;
-            background-image: linear-gradient(45deg, #fff 25%, transparent 25%, transparent 75%, #fff 75%, #fff), 
-            linear-gradient(45deg, #fff 25%, transparent 25%, transparent 75%, #fff 75%, #fff);
-            background-size: 2px 2px;
-            background-position: 0 0, 1px 1px;
-            background-color: #eee;
-        }
+      #start-btn {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 6px;
+        font-weight: bold;
+        height: 22px;
+        margin-right: 6px;
+        font-size: 13px;
+      }
 
-        #tray {
-            width: 70px;
-            height: 22px;
-            margin-left: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            padding-right: 5px;
-        }
+      .divider {
+        width: 2px;
+        height: 20px;
+        background: #808080;
+        border-right: 1px solid #fff;
+        margin: 0 4px;
+      }
 
-        /* --- START MENU --- */
-        #start-menu {
-            position: absolute;
-            bottom: 28px;
-            left: 0;
-            width: 200px;
-            background: var(--win-gray);
-            display: none;
-            flex-direction: column;
-            z-index: 100000;
-            padding: 3px;
-        }
-        
-        .start-sidebar {
-            width: 25px;
-            background: var(--win-blue);
-            color: white;
-            writing-mode: vertical-rl;
-            text-orientation: mixed;
-            transform: rotate(180deg);
-            display: flex;
-            align-items: center;
-            justify-content: end;
-            padding-bottom: 10px;
-            font-weight: bold;
-            font-size: 16px;
-        }
+      #taskbar-list {
+        display: flex;
+        flex: 1;
+        gap: 3px;
+        overflow-x: auto;
+      }
 
-        .menu-row { display: flex; }
-        .menu-items { flex: 1; padding-left: 3px; }
-        .menu-item {
-            padding: 8px 10px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 14px;
-        }
-        .menu-item:hover { background: var(--win-blue); color: white; }
-        hr { border: 0; border-top: 1px solid #808080; border-bottom: 1px solid #fff; margin: 4px 0; }
+      .taskbar-item {
+        width: 160px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        padding: 0 5px;
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        cursor: pointer;
+        text-align: left;
+      }
 
-        /* --- APP CONTENTS --- */
-        /* Text Editor */
-        textarea.notepad-area {
-            width: 100%; height: 100%; border: none; resize: none; outline: none;
-            font-family: 'Courier New', Courier, monospace; font-size: 14px; padding: 5px;
-            overflow: auto;
-        }
+      .taskbar-item.active {
+        background: #dfdfdf;
+        box-shadow:
+          inset 1px 1px #404040,
+          inset -1px -1px #fff;
+        font-weight: bold;
+        background-image:
+          linear-gradient(
+            45deg,
+            #fff 25%,
+            transparent 25%,
+            transparent 75%,
+            #fff 75%,
+            #fff
+          ),
+          linear-gradient(
+            45deg,
+            #fff 25%,
+            transparent 25%,
+            transparent 75%,
+            #fff 75%,
+            #fff
+          );
+        background-size: 2px 2px;
+        background-position:
+          0 0,
+          1px 1px;
+        background-color: #eee;
+      }
 
-        /* Paint */
-        .paint-toolbar { background: var(--win-gray); padding: 5px; display: flex; gap: 5px; align-items: center; border-bottom: 1px solid #808080;}
-        .color-box { width: 15px; height: 15px; border: 1px solid #000; cursor: pointer; }
-        .paint-canvas-container { flex: 1; overflow: hidden; background: #808080; padding: 3px; display:flex; justify-content:center; align-items:center; }
-        canvas { background: #fff; cursor: crosshair; }
+      #tray {
+        width: 70px;
+        height: 22px;
+        margin-left: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        padding-right: 5px;
+      }
 
-        /* Music */
-        .music-player { background: #000; color: #0f0; font-family: monospace; padding: 10px; height: 100%; display: flex; flex-direction: column; }
-        .visualizer { height: 60px; background: #111; border: 1px solid #444; margin-bottom: 10px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 2px;}
-        .bar { width: 8%; background: #0f0; transition: height 0.1s; }
-        .controls { display: flex; gap: 10px; justify-content: center; }
-        .control-btn { padding: 5px 10px; background: #c0c0c0; color: black; border: 1px outset #fff; cursor: pointer; font-family: sans-serif; font-size: 12px; }
-        .control-btn:active { border: 1px inset #fff; }
-        .song-title { color: #0f0; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-transform: uppercase; }
+      /* --- START MENU --- */
+      #start-menu {
+        position: absolute;
+        bottom: 28px;
+        left: 0;
+        width: 200px;
+        background: var(--win-gray);
+        display: none;
+        flex-direction: column;
+        z-index: 100000;
+        padding: 3px;
+      }
 
-        /* Minesweeper */
-        .minesweeper-frame { background: #c0c0c0; display: flex; flex-direction: column; align-items: center; padding: 5px; height: 100%; }
-        .mine-header { display: flex; justify-content: space-between; width: 100%; padding: 4px; border: 2px inset #fff; margin-bottom: 5px; background: #c0c0c0; }
-        .lcd-display { background: #000; color: red; font-family: 'Courier New', Courier, monospace; font-weight: bold; font-size: 20px; padding: 0 4px; border: 1px inset #fff; }
-        .mine-face { width: 26px; height: 26px; border: 2px outset #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; }
-        .mine-face:active { border: 2px inset #fff; }
-        .mine-grid { display: grid; grid-template-columns: repeat(9, 20px); grid-template-rows: repeat(9, 20px); border: 3px inset #fff; }
-        .mine-cell { width: 20px; height: 20px; border: 2px outset #fff; background: #c0c0c0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; cursor: default; }
-        .mine-cell.revealed { border: 1px solid #808080; background: #c0c0c0; border-right: none; border-bottom: none; }
-        .mine-cell.mine { background: red; }
+      .start-sidebar {
+        width: 25px;
+        background: var(--win-blue);
+        color: white;
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        transform: rotate(180deg);
+        display: flex;
+        align-items: center;
+        justify-content: end;
+        padding-bottom: 10px;
+        font-weight: bold;
+        font-size: 16px;
+      }
 
-        /* About */
-        .about-content { padding: 20px; text-align: center; background: #fff; height: 100%; overflow-y: auto; user-select: text; }
-        .about-img { width: 80px; height: 80px; background: #008080; margin: 0 auto 15px; border: 2px inset #fff; }
-        h3 { margin-top: 0; }
-        
+      .menu-row {
+        display: flex;
+      }
+      .menu-items {
+        flex: 1;
+        padding-left: 3px;
+      }
+      .menu-item {
+        padding: 8px 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+      }
+      .menu-item:hover {
+        background: var(--win-blue);
+        color: white;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid #808080;
+        border-bottom: 1px solid #fff;
+        margin: 4px 0;
+      }
+
+      /* --- APP CONTENTS --- */
+      /* Text Editor */
+      textarea.notepad-area {
+        width: 100%;
+        height: 100%;
+        border: none;
+        resize: none;
+        outline: none;
+        font-family: "Courier New", Courier, monospace;
+        font-size: 14px;
+        padding: 5px;
+        overflow: auto;
+      }
+
+      /* Paint */
+      .paint-toolbar {
+        background: var(--win-gray);
+        padding: 5px;
+        display: flex;
+        gap: 5px;
+        align-items: center;
+        border-bottom: 1px solid #808080;
+      }
+      .color-box {
+        width: 15px;
+        height: 15px;
+        border: 1px solid #000;
+        cursor: pointer;
+      }
+      .paint-canvas-container {
+        flex: 1;
+        overflow: hidden;
+        background: #808080;
+        padding: 3px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      canvas {
+        background: #fff;
+        cursor: crosshair;
+      }
+
+      /* Music */
+      .music-player {
+        background: #000;
+        color: #0f0;
+        font-family: monospace;
+        padding: 10px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      .visualizer {
+        height: 60px;
+        background: #111;
+        border: 1px solid #444;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: 0 2px;
+      }
+      .bar {
+        width: 8%;
+        background: #0f0;
+        transition: height 0.1s;
+      }
+      .controls {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      .control-btn {
+        padding: 5px 10px;
+        background: #c0c0c0;
+        color: black;
+        border: 1px outset #fff;
+        cursor: pointer;
+        font-family: sans-serif;
+        font-size: 12px;
+      }
+      .control-btn:active {
+        border: 1px inset #fff;
+      }
+      .song-title {
+        color: #0f0;
+        margin-bottom: 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-transform: uppercase;
+      }
+
+      /* Minesweeper */
+      .minesweeper-frame {
+        background: #c0c0c0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 5px;
+        height: 100%;
+      }
+      .mine-header {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        padding: 4px;
+        border: 2px inset #fff;
+        margin-bottom: 5px;
+        background: #c0c0c0;
+      }
+      .lcd-display {
+        background: #000;
+        color: red;
+        font-family: "Courier New", Courier, monospace;
+        font-weight: bold;
+        font-size: 20px;
+        padding: 0 4px;
+        border: 1px inset #fff;
+      }
+      .mine-face {
+        width: 26px;
+        height: 26px;
+        border: 2px outset #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 18px;
+      }
+      .mine-face:active {
+        border: 2px inset #fff;
+      }
+      .mine-grid {
+        display: grid;
+        grid-template-columns: repeat(9, 20px);
+        grid-template-rows: repeat(9, 20px);
+        border: 3px inset #fff;
+      }
+      .mine-cell {
+        width: 20px;
+        height: 20px;
+        border: 2px outset #fff;
+        background: #c0c0c0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: default;
+      }
+      .mine-cell.revealed {
+        border: 1px solid #808080;
+        background: #c0c0c0;
+        border-right: none;
+        border-bottom: none;
+      }
+      .mine-cell.mine {
+        background: red;
+      }
+
+      /* About */
+      .about-content {
+        padding: 20px;
+        text-align: center;
+        background: #fff;
+        height: 100%;
+        overflow-y: auto;
+        user-select: text;
+      }
+      .about-img {
+        width: 80px;
+        height: 80px;
+        background: #008080;
+        margin: 0 auto 15px;
+        border: 2px inset #fff;
+      }
+      h3 {
+        margin-top: 0;
+      }
     </style>
-</head>
-<body>
-
+  </head>
+  <body>
     <!-- Desktop Icons (Positions set via JS on load) -->
     <div id="desktop">
-        <div class="icon" data-app="about" ondblclick="wm.open('about')">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 4H4C2.9 4 2.01 4.9 2.01 6L2 18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4ZM20 18H4V6H20V18ZM6 10H18V12H6V10ZM6 14H14V16H6V14Z" fill="white"/></svg>
-            <span>My Computer</span>
-        </div>
-        <div class="icon" data-app="notepad" ondblclick="wm.open('notepad')">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2ZM18 20H6V4H13V9H18V20Z" fill="#89CFF0"/><path d="M14 2V9H21" fill="white" fill-opacity="0.3"/></svg>
-            <span>Notepad</span>
-        </div>
-        <div class="icon" data-app="paint" ondblclick="wm.open('paint')">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3C7.03 3 3 7.03 3 12C3 16.97 7.03 21 12 21C12.83 21 13.5 20.33 13.5 19.5C13.5 19.11 13.35 18.76 13.11 18.49C12.88 18.23 12.73 17.88 12.73 17.5C12.73 16.67 13.4 16 14.23 16H16C18.76 16 21 13.76 21 11C21 6.58 16.97 3 12 3ZM5.5 13C4.67 13 4 12.33 4 11.5C4 10.67 4.67 10 5.5 10C6.33 10 7 10.67 7 11.5C7 12.33 6.33 13 5.5 13ZM9.5 9C8.67 9 8 8.33 8 7.5C8 6.67 8.67 6 9.5 6C10.33 6 11 6.67 11 7.5C11 8.33 10.33 9 9.5 9ZM14.5 9C13.67 9 13 8.33 13 7.5C13 6.67 13.67 6 14.5 6C15.33 6 16 6.67 16 7.5C16 8.33 15.33 9 14.5 9ZM18.5 13C17.67 13 17 12.33 17 11.5C17 10.67 17.67 10 18.5 10C19.33 10 20 10.67 20 11.5C20 12.33 19.33 13 18.5 13Z" fill="#ffcc80"/></svg>
-            <span>Paint</span>
-        </div>
-        <div class="icon" data-app="music" ondblclick="wm.open('music')">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3V13.55C11.41 13.21 10.73 13 10 13C7.79 13 6 14.79 6 17C6 19.21 7.79 21 10 21C12.21 21 14 19.21 14 17V7H18V3H12Z" fill="#C0C0C0"/></svg>
-            <span>Media Player</span>
-        </div>
-        <div class="icon" data-app="minesweeper" ondblclick="wm.open('minesweeper')">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="black"/><path d="M12 4L14 8L18 8L15 11L16 15L12 13L8 15L9 11L6 8L10 8L12 4Z" fill="red"/></svg>
-            <span>Minesweeper</span>
-        </div>
+      <div class="icon" data-app="about" ondblclick="wm.open('about')">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M20 4H4C2.9 4 2.01 4.9 2.01 6L2 18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4ZM20 18H4V6H20V18ZM6 10H18V12H6V10ZM6 14H14V16H6V14Z"
+            fill="white"
+          />
+        </svg>
+        <span>My Computer</span>
+      </div>
+      <div class="icon" data-app="notepad" ondblclick="wm.open('notepad')">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2ZM18 20H6V4H13V9H18V20Z"
+            fill="#89CFF0"
+          />
+          <path d="M14 2V9H21" fill="white" fill-opacity="0.3" />
+        </svg>
+        <span>Notepad</span>
+      </div>
+      <div class="icon" data-app="paint" ondblclick="wm.open('paint')">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M12 3C7.03 3 3 7.03 3 12C3 16.97 7.03 21 12 21C12.83 21 13.5 20.33 13.5 19.5C13.5 19.11 13.35 18.76 13.11 18.49C12.88 18.23 12.73 17.88 12.73 17.5C12.73 16.67 13.4 16 14.23 16H16C18.76 16 21 13.76 21 11C21 6.58 16.97 3 12 3ZM5.5 13C4.67 13 4 12.33 4 11.5C4 10.67 4.67 10 5.5 10C6.33 10 7 10.67 7 11.5C7 12.33 6.33 13 5.5 13ZM9.5 9C8.67 9 8 8.33 8 7.5C8 6.67 8.67 6 9.5 6C10.33 6 11 6.67 11 7.5C11 8.33 10.33 9 9.5 9ZM14.5 9C13.67 9 13 8.33 13 7.5C13 6.67 13.67 6 14.5 6C15.33 6 16 6.67 16 7.5C16 8.33 15.33 9 14.5 9ZM18.5 13C17.67 13 17 12.33 17 11.5C17 10.67 17.67 10 18.5 10C19.33 10 20 10.67 20 11.5C20 12.33 19.33 13 18.5 13Z"
+            fill="#ffcc80"
+          />
+        </svg>
+        <span>Paint</span>
+      </div>
+      <div class="icon" data-app="music" ondblclick="wm.open('music')">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M12 3V13.55C11.41 13.21 10.73 13 10 13C7.79 13 6 14.79 6 17C6 19.21 7.79 21 10 21C12.21 21 14 19.21 14 17V7H18V3H12Z"
+            fill="#C0C0C0"
+          />
+        </svg>
+        <span>Media Player</span>
+      </div>
+      <div
+        class="icon"
+        data-app="minesweeper"
+        ondblclick="wm.open('minesweeper')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="10" fill="black" />
+          <path
+            d="M12 4L14 8L18 8L15 11L16 15L12 13L8 15L9 11L6 8L10 8L12 4Z"
+            fill="red"
+          />
+        </svg>
+        <span>Minesweeper</span>
+      </div>
     </div>
 
     <!-- Window Container -->
@@ -349,153 +609,199 @@
 
     <!-- Start Menu -->
     <div id="start-menu" class="bevel-out">
-        <div class="menu-row">
-            <div class="start-sidebar">WINDOWS 98</div>
-            <div class="menu-items">
-                <div class="menu-item" onclick="wm.open('about'); toggleStart()"><img src="https://img.icons8.com/color/48/000000/monitor--v1.png" style="width:20px"> About Me</div>
-                <div class="menu-item" onclick="wm.open('notepad'); toggleStart()"><img src="https://img.icons8.com/color/48/000000/notepad.png" style="width:20px"> Notepad</div>
-                <div class="menu-item" onclick="wm.open('paint'); toggleStart()"><img src="https://img.icons8.com/color/48/000000/paint-palette.png" style="width:20px"> Paint</div>
-                <div class="menu-item" onclick="wm.open('music'); toggleStart()"><img src="https://img.icons8.com/color/48/000000/audio-wave.png" style="width:20px"> Music</div>
-                <div class="menu-item" onclick="wm.open('minesweeper'); toggleStart()"><img src="https://img.icons8.com/office/16/000000/mine-cart.png" style="width:20px"> Minesweeper</div>
-                <hr>
-                <div class="menu-item" onclick="window.close()"><img src="https://img.icons8.com/color/48/000000/shutdown.png" style="width:20px"> Shut Down...</div>
-            </div>
+      <div class="menu-row">
+        <div class="start-sidebar">WINDOWS 98</div>
+        <div class="menu-items">
+          <div class="menu-item" onclick="wm.open('about'); toggleStart()">
+            <img
+              src="https://img.icons8.com/color/48/000000/monitor--v1.png"
+              style="width: 20px"
+            />
+            About Me
+          </div>
+          <div class="menu-item" onclick="wm.open('notepad'); toggleStart()">
+            <img
+              src="https://img.icons8.com/color/48/000000/notepad.png"
+              style="width: 20px"
+            />
+            Notepad
+          </div>
+          <div class="menu-item" onclick="wm.open('paint'); toggleStart()">
+            <img
+              src="https://img.icons8.com/color/48/000000/paint-palette.png"
+              style="width: 20px"
+            />
+            Paint
+          </div>
+          <div class="menu-item" onclick="wm.open('music'); toggleStart()">
+            <img
+              src="https://img.icons8.com/color/48/000000/audio-wave.png"
+              style="width: 20px"
+            />
+            Music
+          </div>
+          <div
+            class="menu-item"
+            onclick="wm.open('minesweeper'); toggleStart()"
+          >
+            <img
+              src="https://img.icons8.com/office/16/000000/mine-cart.png"
+              style="width: 20px"
+            />
+            Minesweeper
+          </div>
+          <hr />
+          <div class="menu-item" onclick="window.close()">
+            <img
+              src="https://img.icons8.com/color/48/000000/shutdown.png"
+              style="width: 20px"
+            />
+            Shut Down...
+          </div>
         </div>
+      </div>
     </div>
 
     <!-- Taskbar -->
     <div id="taskbar">
-        <div id="start-btn" class="bevel-out win-btn" onclick="toggleStart()">
-            <img src="https://img.icons8.com/windows/32/000000/windows-logo.png" style="width:16px; height:16px"> Start
-        </div>
-        <div class="divider"></div>
-        <div id="taskbar-list"></div>
-        <div class="divider"></div>
-        <div id="tray" class="bevel-in">12:00 PM</div>
+      <div id="start-btn" class="bevel-out win-btn" onclick="toggleStart()">
+        <img
+          src="https://img.icons8.com/windows/32/000000/windows-logo.png"
+          style="width: 16px; height: 16px"
+        />
+        Start
+      </div>
+      <div class="divider"></div>
+      <div id="taskbar-list"></div>
+      <div class="divider"></div>
+      <div id="tray" class="bevel-in">12:00 PM</div>
     </div>
 
     <script>
-        /* --- CLOCK --- */
-        function updateClock() {
-            const now = new Date();
-            document.getElementById('tray').innerText = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      /* --- CLOCK --- */
+      function updateClock() {
+        const now = new Date()
+        document.getElementById("tray").innerText = now.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      }
+      setInterval(updateClock, 1000)
+      updateClock()
+
+      /* --- START MENU --- */
+      const startMenu = document.getElementById("start-menu")
+      const startBtn = document.getElementById("start-btn")
+
+      function toggleStart() {
+        const isVisible = startMenu.style.display === "flex"
+        startMenu.style.display = isVisible ? "none" : "flex"
+        if (!isVisible) {
+          startBtn.classList.add("active")
+          startBtn.style.borderTop = "1px solid #000"
+          startBtn.style.borderLeft = "1px solid #000"
+          startBtn.style.borderRight = "1px solid #fff"
+          startBtn.style.borderBottom = "1px solid #fff"
+          startBtn.style.boxShadow = "none"
+        } else {
+          startBtn.style = ""
         }
-        setInterval(updateClock, 1000);
-        updateClock();
+      }
 
-        /* --- START MENU --- */
-        const startMenu = document.getElementById('start-menu');
-        const startBtn = document.getElementById('start-btn');
-        
-        function toggleStart() {
-            const isVisible = startMenu.style.display === 'flex';
-            startMenu.style.display = isVisible ? 'none' : 'flex';
-            if (!isVisible) {
-                startBtn.classList.add('active'); 
-                startBtn.style.borderTop = "1px solid #000";
-                startBtn.style.borderLeft = "1px solid #000";
-                startBtn.style.borderRight = "1px solid #fff";
-                startBtn.style.borderBottom = "1px solid #fff";
-                startBtn.style.boxShadow = "none";
-            } else {
-                startBtn.style = ""; 
-            }
+      document.addEventListener("click", (e) => {
+        if (!startMenu.contains(e.target) && !startBtn.contains(e.target)) {
+          startMenu.style.display = "none"
+          startBtn.style = ""
+        }
+      })
+
+      /* --- DESKTOP ICONS LOGIC --- */
+      const icons = document.querySelectorAll(".icon")
+      const iconStartPos = { x: 10, y: 10 }
+      const iconGap = 90
+
+      // Initialize Positions
+      icons.forEach((icon, index) => {
+        icon.style.left = iconStartPos.x + "px"
+        icon.style.top = iconStartPos.y + index * iconGap + "px"
+
+        // Drag Logic for Icons
+        icon.onmousedown = function (e) {
+          e.stopPropagation()
+          if (e.detail > 1) return // Ignore double clicks for dragging
+
+          const shiftX = e.clientX - icon.getBoundingClientRect().left
+          const shiftY = e.clientY - icon.getBoundingClientRect().top
+
+          icon.classList.add("dragging")
+
+          function moveAt(pageX, pageY) {
+            icon.style.left = pageX - shiftX + "px"
+            icon.style.top = pageY - shiftY + "px"
+          }
+
+          function onMouseMove(event) {
+            moveAt(event.clientX, event.clientY)
+          }
+
+          document.addEventListener("mousemove", onMouseMove)
+
+          document.onmouseup = function () {
+            document.removeEventListener("mousemove", onMouseMove)
+            icon.classList.remove("dragging")
+            document.onmouseup = null
+          }
+        }
+      })
+
+      /* --- WINDOW MANAGER ENGINE --- */
+      class WindowManager {
+        constructor() {
+          this.container = document.getElementById("window-container")
+          this.taskbarList = document.getElementById("taskbar-list")
+          this.windows = {}
+          this.zIndex = 100
+          this.idCounter = 0
+          this.activeWindowId = null
+
+          // Bind global events for window drag/resize
+          window.addEventListener("mousemove", (e) => this.handleMouseMove(e))
+          window.addEventListener("mouseup", (e) => this.handleMouseUp(e))
+
+          // State
+          this.isDragging = false
+          this.dragTarget = null
+          this.dragOffset = { x: 0, y: 0 }
+          this.isResizing = false
+          this.resizeTarget = null
+          this.resizeType = null
+          this.initialSize = { w: 0, h: 0 }
+          this.initialPos = { x: 0, y: 0 }
         }
 
-        document.addEventListener('click', (e) => {
-            if (!startMenu.contains(e.target) && !startBtn.contains(e.target)) {
-                startMenu.style.display = 'none';
-                startBtn.style = "";
-            }
-        });
+        open(appType) {
+          this.idCounter++
+          const id = `win_${this.idCounter}`
 
-        /* --- DESKTOP ICONS LOGIC --- */
-        const icons = document.querySelectorAll('.icon');
-        const iconStartPos = { x: 10, y: 10 };
-        const iconGap = 90;
+          let title = "Application"
+          let content = ""
+          let width = 400
+          let height = 300
+          let icon = ""
+          let resizable = true
 
-        // Initialize Positions
-        icons.forEach((icon, index) => {
-            icon.style.left = iconStartPos.x + 'px';
-            icon.style.top = (iconStartPos.y + (index * iconGap)) + 'px';
-            
-            // Drag Logic for Icons
-            icon.onmousedown = function(e) {
-                e.stopPropagation();
-                if(e.detail > 1) return; // Ignore double clicks for dragging
-                
-                const shiftX = e.clientX - icon.getBoundingClientRect().left;
-                const shiftY = e.clientY - icon.getBoundingClientRect().top;
-                
-                icon.classList.add('dragging');
-                
-                function moveAt(pageX, pageY) {
-                    icon.style.left = pageX - shiftX + 'px';
-                    icon.style.top = pageY - shiftY + 'px';
-                }
-                
-                function onMouseMove(event) {
-                    moveAt(event.clientX, event.clientY);
-                }
-                
-                document.addEventListener('mousemove', onMouseMove);
-                
-                document.onmouseup = function() {
-                    document.removeEventListener('mousemove', onMouseMove);
-                    icon.classList.remove('dragging');
-                    document.onmouseup = null;
-                };
-            };
-        });
-
-        /* --- WINDOW MANAGER ENGINE --- */
-        class WindowManager {
-            constructor() {
-                this.container = document.getElementById('window-container');
-                this.taskbarList = document.getElementById('taskbar-list');
-                this.windows = {};
-                this.zIndex = 100;
-                this.idCounter = 0;
-                this.activeWindowId = null;
-
-                // Bind global events for window drag/resize
-                window.addEventListener('mousemove', (e) => this.handleMouseMove(e));
-                window.addEventListener('mouseup', (e) => this.handleMouseUp(e));
-                
-                // State
-                this.isDragging = false;
-                this.dragTarget = null;
-                this.dragOffset = { x: 0, y: 0 };
-                this.isResizing = false;
-                this.resizeTarget = null;
-                this.resizeType = null;
-                this.initialSize = { w: 0, h: 0 };
-                this.initialPos = { x: 0, y: 0 };
-            }
-
-            open(appType) {
-                this.idCounter++;
-                const id = `win_${this.idCounter}`;
-                
-                let title = "Application";
-                let content = "";
-                let width = 400;
-                let height = 300;
-                let icon = "";
-                let resizable = true;
-
-                // APP DEFINITIONS
-                if (appType === 'about') {
-                    title = "About Me";
-                    width = 350;
-                    height = 400;
-                    icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M20 4H4C2.9 4 2.01 4.9 2.01 6L2 18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4ZM20 18H4V6H20V18ZM6 10H18V12H6V10ZM6 14H14V16H6V14Z"/></svg>`;
-                    content = `
+          // APP DEFINITIONS
+          if (appType === "about") {
+            title = "About Me"
+            width = 350
+            height = 400
+            icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M20 4H4C2.9 4 2.01 4.9 2.01 6L2 18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4ZM20 18H4V6H20V18ZM6 10H18V12H6V10ZM6 14H14V16H6V14Z"/></svg>`
+            content = `
                         <div class="about-content">
-                            <div class="about-img"><img src="https://api.dicebear.com/7.x/pixel-art/svg?seed=Win98User" width="100%" height="100%"></div>
+                            <div class="about-img"><img src="https://media.licdn.com/dms/image/v2/D4D03AQEVbRIZj7ghXw/profile-displayphoto-shrink_400_400/profile-displayphoto-shrink_400_400/0/1713134791033?e=1766016000&v=beta&t=ey9QViiWQpUm_TxrEy66VWYyDquZhuyJIQJ_9a-FOFE" width="100%" height="100%"></div>
                             <h3>User Profile</h3>
                             <p align="left">Welcome to my portfolio.</p>
-                            <p align="left">Built with Vanilla JS. Now featuring draggable icons and Minesweeper!</p>
+                            <p align="left">Built with HTML. Now featuring draggable icons and Minesweeper!</p>
                             <hr>
                             <ul style="text-align:left; padding-left: 20px;">
                                 <li><strong>OS:</strong> WebOS 98 SE</li>
@@ -504,18 +810,20 @@
                             <br>
                             <button class="win-btn bevel-out" style="padding: 5px 20px; width:auto; height:auto; font-size:12px; margin:auto;" onclick="wm.close('${id}')">OK</button>
                         </div>
-                    `;
-                } else if (appType === 'notepad') {
-                    title = "Untitled - Notepad";
-                    icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2ZM18 20H6V4H13V9H18V20Z"/></svg>`;
-                    const saved = localStorage.getItem('notepad_data') || "Welcome to Notepad Web Edition.\n\nType here and it saves automatically...";
-                    content = `<textarea id="note-${id}" class="notepad-area" oninput="localStorage.setItem('notepad_data', this.value)">${saved}</textarea>`;
-                } else if (appType === 'paint') {
-                    title = "Paint";
-                    width = 500;
-                    height = 400;
-                    icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 3C7.03 3 3 7.03 3 12C3 16.97 7.03 21 12 21C12.83 21 13.5 20.33 13.5 19.5C13.5 19.11 13.35 18.76 13.11 18.49C12.88 18.23 12.73 17.88 12.73 17.5C12.73 16.67 13.4 16 14.23 16H16C18.76 16 21 13.76 21 11C21 6.58 16.97 3 12 3Z"/></svg>`;
-                    content = `
+                    `
+          } else if (appType === "notepad") {
+            title = "Untitled - Notepad"
+            icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2ZM18 20H6V4H13V9H18V20Z"/></svg>`
+            const saved =
+              localStorage.getItem("notepad_data") ||
+              "Welcome to Notepad Web Edition.\n\nType here and it saves automatically..."
+            content = `<textarea id="note-${id}" class="notepad-area" oninput="localStorage.setItem('notepad_data', this.value)">${saved}</textarea>`
+          } else if (appType === "paint") {
+            title = "Paint"
+            width = 500
+            height = 400
+            icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 3C7.03 3 3 7.03 3 12C3 16.97 7.03 21 12 21C12.83 21 13.5 20.33 13.5 19.5C13.5 19.11 13.35 18.76 13.11 18.49C12.88 18.23 12.73 17.88 12.73 17.5C12.73 16.67 13.4 16 14.23 16H16C18.76 16 21 13.76 21 11C21 6.58 16.97 3 12 3Z"/></svg>`
+            content = `
                         <div style="height:100%; display:flex; flex-direction:column;">
                             <div class="paint-toolbar bevel-out">
                                 <span>Color:</span>
@@ -531,13 +839,13 @@
                                 <canvas id="canvas-${id}" width="400" height="300"></canvas>
                             </div>
                         </div>
-                    `;
-                } else if (appType === 'music') {
-                    title = "WinAmp Player";
-                    width = 300;
-                    height = 200;
-                    icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 3V13.55C11.41 13.21 10.73 13 10 13C7.79 13 6 14.79 6 17C6 19.21 7.79 21 10 21C12.21 21 14 19.21 14 17V7H18V3H12Z"/></svg>`;
-                    content = `
+                    `
+          } else if (appType === "music") {
+            title = "WinAmp Player"
+            width = 300
+            height = 200
+            icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 3V13.55C11.41 13.21 10.73 13 10 13C7.79 13 6 14.79 6 17C6 19.21 7.79 21 10 21C12.21 21 14 19.21 14 17V7H18V3H12Z"/></svg>`
+            content = `
                         <div class="music-player bevel-in">
                             <div class="song-title" id="song-title-${id}">Generic - Techno_Beat.mp3</div>
                             <div class="visualizer" id="viz-${id}">
@@ -552,37 +860,41 @@
                                 <button class="control-btn" onclick="toggleMusic('${id}')">■ Stop</button>
                             </div>
                         </div>
-                    `;
-                } else if (appType === 'minesweeper') {
-                    title = "Minesweeper";
-                    width = 210;
-                    height = 280;
-                    resizable = false;
-                    icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="10" fill="black"/></svg>`;
-                    content = `
+                    `
+          } else if (appType === "minesweeper") {
+            title = "Minesweeper"
+            width = 210
+            height = 280
+            resizable = false
+            icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="10" fill="black"/></svg>`
+            content = `
                         <div class="minesweeper-frame bevel-out" id="mine-game-${id}">
                             <!-- Game injected via JS -->
                         </div>
-                    `;
-                }
+                    `
+          }
 
-                // Create Window DOM
-                const win = document.createElement('div');
-                win.id = id;
-                win.className = 'window bevel-out';
-                win.style.left = (50 + (this.idCounter * 20)) + 'px';
-                win.style.top = (50 + (this.idCounter * 20)) + 'px';
-                win.style.width = width + 'px';
-                win.style.height = height + 'px';
-                win.style.zIndex = ++this.zIndex;
+          // Create Window DOM
+          const win = document.createElement("div")
+          win.id = id
+          win.className = "window bevel-out"
+          win.style.left = 50 + this.idCounter * 20 + "px"
+          win.style.top = 50 + this.idCounter * 20 + "px"
+          win.style.width = width + "px"
+          win.style.height = height + "px"
+          win.style.zIndex = ++this.zIndex
 
-                const maximizeBtn = resizable ? `<div class="win-btn" onclick="wm.maximize('${id}')">□</div>` : `<div class="win-btn" style="color:gray">□</div>`;
-                const resizeHandles = resizable ? `
+          const maximizeBtn = resizable
+            ? `<div class="win-btn" onclick="wm.maximize('${id}')">□</div>`
+            : `<div class="win-btn" style="color:gray">□</div>`
+          const resizeHandles = resizable
+            ? `
                     <div class="resizer resizer-r" onmousedown="wm.startResize(event, '${id}', 'r')"></div>
                     <div class="resizer resizer-b" onmousedown="wm.startResize(event, '${id}', 'b')"></div>
-                    <div class="resizer resizer-br" onmousedown="wm.startResize(event, '${id}', 'br')"></div>` : '';
+                    <div class="resizer resizer-br" onmousedown="wm.startResize(event, '${id}', 'br')"></div>`
+            : ""
 
-                win.innerHTML = `
+          win.innerHTML = `
                     <div class="title-bar" onmousedown="wm.startDrag(event, '${id}')">
                         <div class="title-text">${icon} ${title}</div>
                         <div class="title-controls">
@@ -595,374 +907,411 @@
                         ${content}
                     </div>
                     ${resizeHandles}
-                `;
+                `
 
-                this.container.appendChild(win);
-                this.windows[id] = { element: win, minimized: false, maximized: false, prevRect: null, appType: appType, resizable: resizable };
-                
-                this.addTaskbarItem(id, title, icon);
-                this.focus(id);
+          this.container.appendChild(win)
+          this.windows[id] = {
+            element: win,
+            minimized: false,
+            maximized: false,
+            prevRect: null,
+            appType: appType,
+            resizable: resizable,
+          }
 
-                // Init Apps
-                if (appType === 'paint') setTimeout(() => initPaint(id), 0);
-                if (appType === 'music') setTimeout(() => initMusic(id), 0);
-                if (appType === 'minesweeper') setTimeout(() => initMinesweeper(id), 0);
-            }
+          this.addTaskbarItem(id, title, icon)
+          this.focus(id)
 
-            close(id) {
-                if(this.windows[id]) {
-                    this.windows[id].element.remove();
-                    delete this.windows[id];
-                    document.getElementById(`task-${id}`).remove();
-                }
-            }
-
-            focus(id) {
-                if(!this.windows[id]) return;
-                
-                // Bring to front
-                this.zIndex++;
-                this.windows[id].element.style.zIndex = this.zIndex;
-                
-                // Update visuals
-                Object.keys(this.windows).forEach(key => {
-                    const titleBar = this.windows[key].element.querySelector('.title-bar');
-                    if(key === id) {
-                        titleBar.classList.remove('inactive');
-                        titleBar.style.background = 'linear-gradient(90deg, var(--win-blue), var(--win-blue-grad))';
-                    } else {
-                        titleBar.classList.add('inactive');
-                        titleBar.style.background = '#808080';
-                    }
-                });
-
-                // Taskbar update
-                document.querySelectorAll('.taskbar-item').forEach(el => el.classList.remove('active'));
-                const taskItem = document.getElementById(`task-${id}`);
-                if(taskItem) taskItem.classList.add('active');
-
-                // ANIMATION: Restore
-                if (this.windows[id].minimized) {
-                    this.windows[id].element.classList.remove('minimizing');
-                    this.windows[id].minimized = false;
-                }
-                
-                this.activeWindowId = id;
-            }
-
-            minimize(id) {
-                // ANIMATION: Minimize
-                this.windows[id].element.classList.add('minimizing');
-                this.windows[id].minimized = true;
-                document.getElementById(`task-${id}`).classList.remove('active');
-            }
-
-            maximize(id) {
-                const win = this.windows[id];
-                if(!win.resizable) return;
-                
-                if (!win.maximized) {
-                    win.prevRect = {
-                        top: win.element.style.top,
-                        left: win.element.style.left,
-                        width: win.element.style.width,
-                        height: win.element.style.height
-                    };
-                    win.element.style.top = '0';
-                    win.element.style.left = '0';
-                    win.element.style.width = '100vw';
-                    win.element.style.height = 'calc(100vh - 28px)';
-                    win.maximized = true;
-                } else {
-                    win.element.style.top = win.prevRect.top;
-                    win.element.style.left = win.prevRect.left;
-                    win.element.style.width = win.prevRect.width;
-                    win.element.style.height = win.prevRect.height;
-                    win.maximized = false;
-                }
-            }
-
-            toggleMinRestore(id) {
-                if(this.activeWindowId === id && !this.windows[id].minimized) {
-                    this.minimize(id);
-                } else {
-                    this.focus(id);
-                }
-            }
-
-            addTaskbarItem(id, title, icon) {
-                const item = document.createElement('div');
-                item.id = `task-${id}`;
-                item.className = 'taskbar-item bevel-out';
-                item.innerHTML = `${icon} <span style="margin-left:5px">${title}</span>`;
-                item.onclick = () => this.toggleMinRestore(id);
-                this.taskbarList.appendChild(item);
-            }
-
-            // --- DRAG WINDOW LOGIC ---
-            startDrag(e, id) {
-                if(this.windows[id].maximized) return;
-                e.preventDefault();
-                this.focus(id);
-                this.isDragging = true;
-                this.dragTarget = this.windows[id].element;
-                const rect = this.dragTarget.getBoundingClientRect();
-                this.dragOffset = {
-                    x: e.clientX - rect.left,
-                    y: e.clientY - rect.top
-                };
-            }
-
-            handleMouseMove(e) {
-                if (this.isDragging && this.dragTarget) {
-                    e.preventDefault();
-                    this.dragTarget.style.left = (e.clientX - this.dragOffset.x) + 'px';
-                    this.dragTarget.style.top = (e.clientY - this.dragOffset.y) + 'px';
-                } else if (this.isResizing && this.resizeTarget) {
-                    e.preventDefault();
-                    const dx = e.clientX - this.initialPos.x;
-                    const dy = e.clientY - this.initialPos.y;
-
-                    if (this.resizeType === 'r' || this.resizeType === 'br') {
-                        this.resizeTarget.style.width = Math.max(150, this.initialSize.w + dx) + 'px';
-                    }
-                    if (this.resizeType === 'b' || this.resizeType === 'br') {
-                        this.resizeTarget.style.height = Math.max(100, this.initialSize.h + dy) + 'px';
-                    }
-                }
-            }
-
-            handleMouseUp(e) {
-                this.isDragging = false;
-                this.dragTarget = null;
-                this.isResizing = false;
-                this.resizeTarget = null;
-            }
-
-            startResize(e, id, type) {
-                e.preventDefault();
-                e.stopPropagation();
-                this.focus(id);
-                this.isResizing = true;
-                this.resizeTarget = this.windows[id].element;
-                this.resizeType = type;
-                const rect = this.resizeTarget.getBoundingClientRect();
-                this.initialSize = { w: rect.width, h: rect.height };
-                this.initialPos = { x: e.clientX, y: e.clientY };
-            }
+          // Init Apps
+          if (appType === "paint") setTimeout(() => initPaint(id), 0)
+          if (appType === "music") setTimeout(() => initMusic(id), 0)
+          if (appType === "minesweeper")
+            setTimeout(() => initMinesweeper(id), 0)
         }
 
-        const wm = new WindowManager();
+        close(id) {
+          if (this.windows[id]) {
+            this.windows[id].element.remove()
+            delete this.windows[id]
+            document.getElementById(`task-${id}`).remove()
+          }
+        }
 
-        /* --- MINESWEEPER LOGIC --- */
-        function initMinesweeper(id) {
-            const container = document.getElementById(`mine-game-${id}`);
-            let grid = [];
-            let mines = [];
-            let gameOver = false;
-            let flags = 10;
-            let time = 0;
-            let timerInt;
+        focus(id) {
+          if (!this.windows[id]) return
 
-            function render() {
-                container.innerHTML = `
+          // Bring to front
+          this.zIndex++
+          this.windows[id].element.style.zIndex = this.zIndex
+
+          // Update visuals
+          Object.keys(this.windows).forEach((key) => {
+            const titleBar =
+              this.windows[key].element.querySelector(".title-bar")
+            if (key === id) {
+              titleBar.classList.remove("inactive")
+              titleBar.style.background =
+                "linear-gradient(90deg, var(--win-blue), var(--win-blue-grad))"
+            } else {
+              titleBar.classList.add("inactive")
+              titleBar.style.background = "#808080"
+            }
+          })
+
+          // Taskbar update
+          document
+            .querySelectorAll(".taskbar-item")
+            .forEach((el) => el.classList.remove("active"))
+          const taskItem = document.getElementById(`task-${id}`)
+          if (taskItem) taskItem.classList.add("active")
+
+          // ANIMATION: Restore
+          if (this.windows[id].minimized) {
+            this.windows[id].element.classList.remove("minimizing")
+            this.windows[id].minimized = false
+          }
+
+          this.activeWindowId = id
+        }
+
+        minimize(id) {
+          // ANIMATION: Minimize
+          this.windows[id].element.classList.add("minimizing")
+          this.windows[id].minimized = true
+          document.getElementById(`task-${id}`).classList.remove("active")
+        }
+
+        maximize(id) {
+          const win = this.windows[id]
+          if (!win.resizable) return
+
+          if (!win.maximized) {
+            win.prevRect = {
+              top: win.element.style.top,
+              left: win.element.style.left,
+              width: win.element.style.width,
+              height: win.element.style.height,
+            }
+            win.element.style.top = "0"
+            win.element.style.left = "0"
+            win.element.style.width = "100vw"
+            win.element.style.height = "calc(100vh - 28px)"
+            win.maximized = true
+          } else {
+            win.element.style.top = win.prevRect.top
+            win.element.style.left = win.prevRect.left
+            win.element.style.width = win.prevRect.width
+            win.element.style.height = win.prevRect.height
+            win.maximized = false
+          }
+        }
+
+        toggleMinRestore(id) {
+          if (this.activeWindowId === id && !this.windows[id].minimized) {
+            this.minimize(id)
+          } else {
+            this.focus(id)
+          }
+        }
+
+        addTaskbarItem(id, title, icon) {
+          const item = document.createElement("div")
+          item.id = `task-${id}`
+          item.className = "taskbar-item bevel-out"
+          item.innerHTML = `${icon} <span style="margin-left:5px">${title}</span>`
+          item.onclick = () => this.toggleMinRestore(id)
+          this.taskbarList.appendChild(item)
+        }
+
+        // --- DRAG WINDOW LOGIC ---
+        startDrag(e, id) {
+          if (this.windows[id].maximized) return
+          e.preventDefault()
+          this.focus(id)
+          this.isDragging = true
+          this.dragTarget = this.windows[id].element
+          const rect = this.dragTarget.getBoundingClientRect()
+          this.dragOffset = {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+          }
+        }
+
+        handleMouseMove(e) {
+          if (this.isDragging && this.dragTarget) {
+            e.preventDefault()
+            this.dragTarget.style.left = e.clientX - this.dragOffset.x + "px"
+            this.dragTarget.style.top = e.clientY - this.dragOffset.y + "px"
+          } else if (this.isResizing && this.resizeTarget) {
+            e.preventDefault()
+            const dx = e.clientX - this.initialPos.x
+            const dy = e.clientY - this.initialPos.y
+
+            if (this.resizeType === "r" || this.resizeType === "br") {
+              this.resizeTarget.style.width =
+                Math.max(150, this.initialSize.w + dx) + "px"
+            }
+            if (this.resizeType === "b" || this.resizeType === "br") {
+              this.resizeTarget.style.height =
+                Math.max(100, this.initialSize.h + dy) + "px"
+            }
+          }
+        }
+
+        handleMouseUp(e) {
+          this.isDragging = false
+          this.dragTarget = null
+          this.isResizing = false
+          this.resizeTarget = null
+        }
+
+        startResize(e, id, type) {
+          e.preventDefault()
+          e.stopPropagation()
+          this.focus(id)
+          this.isResizing = true
+          this.resizeTarget = this.windows[id].element
+          this.resizeType = type
+          const rect = this.resizeTarget.getBoundingClientRect()
+          this.initialSize = { w: rect.width, h: rect.height }
+          this.initialPos = { x: e.clientX, y: e.clientY }
+        }
+      }
+
+      const wm = new WindowManager()
+
+      /* --- MINESWEEPER LOGIC --- */
+      function initMinesweeper(id) {
+        const container = document.getElementById(`mine-game-${id}`)
+        let grid = []
+        let mines = []
+        let gameOver = false
+        let flags = 10
+        let time = 0
+        let timerInt
+
+        function render() {
+          container.innerHTML = `
                     <div class="mine-header bevel-in">
-                        <div class="lcd-display">${String(flags).padStart(3, '0')}</div>
+                        <div class="lcd-display">${String(flags).padStart(3, "0")}</div>
                         <div class="mine-face" onclick="restartMine('${id}')">🙂</div>
                         <div class="lcd-display" id="timer-${id}">000</div>
                     </div>
                     <div class="mine-grid bevel-out" id="grid-${id}"></div>
-                `;
-                const gridEl = document.getElementById(`grid-${id}`);
-                for(let i=0; i<81; i++) {
-                    const cell = document.createElement('div');
-                    cell.className = 'mine-cell';
-                    cell.dataset.idx = i;
-                    
-                    cell.onmousedown = (e) => {
-                        if(gameOver) return;
-                        if(e.button === 2) { // Right click
-                            e.preventDefault();
-                            if(cell.classList.contains('revealed')) return;
-                            if(cell.innerHTML === '🚩') {
-                                cell.innerHTML = '';
-                                flags++;
-                            } else if (flags > 0) {
-                                cell.innerHTML = '🚩';
-                                flags--;
-                            }
-                            container.querySelector('.lcd-display').innerText = String(flags).padStart(3, '0');
-                        } else if (e.button === 0) { // Left click
-                            if(cell.innerHTML === '🚩') return;
-                            reveal(i);
-                        }
-                        if(time === 0 && !gameOver) startTimer();
-                    };
-                    
-                    // Disable context menu
-                    cell.oncontextmenu = (e) => e.preventDefault();
-                    gridEl.appendChild(cell);
-                    grid.push({ el: cell, mine: false, adjacent: 0 });
-                }
-                
-                // Place Mines
-                let minesPlaced = 0;
-                while(minesPlaced < 10) {
-                    const idx = Math.floor(Math.random() * 81);
-                    if(!grid[idx].mine) {
-                        grid[idx].mine = true;
-                        minesPlaced++;
-                    }
-                }
+                `
+          const gridEl = document.getElementById(`grid-${id}`)
+          for (let i = 0; i < 81; i++) {
+            const cell = document.createElement("div")
+            cell.className = "mine-cell"
+            cell.dataset.idx = i
 
-                // Calc adjacents
-                for(let i=0; i<81; i++) {
-                    if(grid[i].mine) continue;
-                    const r = Math.floor(i/9);
-                    const c = i%9;
-                    let count = 0;
-                    for(let dr=-1; dr<=1; dr++) {
-                        for(let dc=-1; dc<=1; dc++) {
-                            const nr = r+dr, nc = c+dc;
-                            if(nr>=0 && nr<9 && nc>=0 && nc<9) {
-                                if(grid[nr*9+nc].mine) count++;
-                            }
-                        }
-                    }
-                    grid[i].adjacent = count;
+            cell.onmousedown = (e) => {
+              if (gameOver) return
+              if (e.button === 2) {
+                // Right click
+                e.preventDefault()
+                if (cell.classList.contains("revealed")) return
+                if (cell.innerHTML === "🚩") {
+                  cell.innerHTML = ""
+                  flags++
+                } else if (flags > 0) {
+                  cell.innerHTML = "🚩"
+                  flags--
                 }
+                container.querySelector(".lcd-display").innerText = String(
+                  flags,
+                ).padStart(3, "0")
+              } else if (e.button === 0) {
+                // Left click
+                if (cell.innerHTML === "🚩") return
+                reveal(i)
+              }
+              if (time === 0 && !gameOver) startTimer()
             }
 
-            function reveal(idx) {
-                const cell = grid[idx];
-                if(cell.el.classList.contains('revealed')) return;
-                
-                cell.el.classList.add('revealed');
-                
-                if(cell.mine) {
-                    cell.el.classList.add('mine');
-                    cell.el.innerHTML = '💣';
-                    doGameOver(false);
-                } else {
-                    if(cell.adjacent > 0) {
-                        cell.el.innerHTML = cell.adjacent;
-                        cell.el.style.color = ['blue','green','red','purple','maroon','turquoise','black','gray'][cell.adjacent-1];
-                    } else {
-                        // Flood fill
-                        const r = Math.floor(idx/9);
-                        const c = idx%9;
-                        for(let dr=-1; dr<=1; dr++) {
-                            for(let dc=-1; dc<=1; dc++) {
-                                const nr = r+dr, nc = c+dc;
-                                if(nr>=0 && nr<9 && nc>=0 && nc<9) {
-                                    reveal(nr*9+nc);
-                                }
-                            }
-                        }
-                    }
+            // Disable context menu
+            cell.oncontextmenu = (e) => e.preventDefault()
+            gridEl.appendChild(cell)
+            grid.push({ el: cell, mine: false, adjacent: 0 })
+          }
+
+          // Place Mines
+          let minesPlaced = 0
+          while (minesPlaced < 10) {
+            const idx = Math.floor(Math.random() * 81)
+            if (!grid[idx].mine) {
+              grid[idx].mine = true
+              minesPlaced++
+            }
+          }
+
+          // Calc adjacents
+          for (let i = 0; i < 81; i++) {
+            if (grid[i].mine) continue
+            const r = Math.floor(i / 9)
+            const c = i % 9
+            let count = 0
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                const nr = r + dr,
+                  nc = c + dc
+                if (nr >= 0 && nr < 9 && nc >= 0 && nc < 9) {
+                  if (grid[nr * 9 + nc].mine) count++
                 }
-                checkWin();
+              }
             }
-
-            function doGameOver(win) {
-                gameOver = true;
-                clearInterval(timerInt);
-                const face = container.querySelector('.mine-face');
-                face.innerText = win ? '😎' : '😵';
-                if(!win) {
-                    grid.forEach(c => {
-                        if(c.mine) {
-                            c.el.classList.add('revealed', 'mine');
-                            c.el.innerHTML = '💣';
-                        }
-                    });
-                }
-            }
-
-            function checkWin() {
-                if(gameOver) return;
-                const revealed = grid.filter(c => c.el.classList.contains('revealed')).length;
-                if(revealed === 71) doGameOver(true);
-            }
-
-            function startTimer() {
-                timerInt = setInterval(() => {
-                    const timerEl = document.getElementById(`timer-${id}`);
-                    if (!timerEl) {
-                        clearInterval(timerInt);
-                        return;
-                    }
-                    time++;
-                    timerEl.innerText = String(Math.min(999, time)).padStart(3,'0');
-                }, 1000);
-            }
-            
-            window.restartMine = (id) => {
-                clearInterval(timerInt);
-                initMinesweeper(id);
-            };
-
-            render();
+            grid[i].adjacent = count
+          }
         }
 
-        /* --- OTHER APPS --- */
-        const paintContexts = {};
-        function initPaint(id) {
-            const canvas = document.getElementById(`canvas-${id}`);
-            const ctx = canvas.getContext('2d');
-            paintContexts[id] = { ctx: ctx, color: 'black', isDrawing: false };
-            ctx.fillStyle = "white";
-            ctx.fillRect(0,0, canvas.width, canvas.height);
+        function reveal(idx) {
+          const cell = grid[idx]
+          if (cell.el.classList.contains("revealed")) return
 
-            canvas.addEventListener('mousedown', (e) => {
-                const p = paintContexts[id];
-                p.isDrawing = true;
-                p.ctx.beginPath();
-                p.ctx.moveTo(e.offsetX, e.offsetY);
-            });
-            canvas.addEventListener('mousemove', (e) => {
-                const p = paintContexts[id];
-                if(!p.isDrawing) return;
-                p.ctx.lineTo(e.offsetX, e.offsetY);
-                p.ctx.strokeStyle = p.color;
-                p.ctx.lineWidth = 2;
-                p.ctx.stroke();
-            });
-            canvas.addEventListener('mouseup', () => paintContexts[id].isDrawing = false);
-        }
-        function setPaintColor(id, c) { if(paintContexts[id]) paintContexts[id].color = c; }
-        function clearCanvas(id) {
-            const canvas = document.getElementById(`canvas-${id}`);
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = "white";
-            ctx.fillRect(0,0, canvas.width, canvas.height);
-        }
+          cell.el.classList.add("revealed")
 
-        const musicIntervals = {};
-        function initMusic(id) {}
-        function toggleMusic(id) {
-            if(musicIntervals[id]) {
-                clearInterval(musicIntervals[id]);
-                delete musicIntervals[id];
-                const bars = document.getElementById(`viz-${id}`).children;
-                for(let b of bars) b.style.height = '10%';
+          if (cell.mine) {
+            cell.el.classList.add("mine")
+            cell.el.innerHTML = "💣"
+            doGameOver(false)
+          } else {
+            if (cell.adjacent > 0) {
+              cell.el.innerHTML = cell.adjacent
+              cell.el.style.color = [
+                "blue",
+                "green",
+                "red",
+                "purple",
+                "maroon",
+                "turquoise",
+                "black",
+                "gray",
+              ][cell.adjacent - 1]
             } else {
-                musicIntervals[id] = setInterval(() => {
-                    const viz = document.getElementById(`viz-${id}`);
-                    if (!viz) {
-                        clearInterval(musicIntervals[id]);
-                        delete musicIntervals[id];
-                        return;
-                    }
-                    const bars = viz.children;
-                    for(let b of bars) b.style.height = Math.floor(Math.random() * 90) + 10 + '%';
-                }, 100);
+              // Flood fill
+              const r = Math.floor(idx / 9)
+              const c = idx % 9
+              for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                  const nr = r + dr,
+                    nc = c + dc
+                  if (nr >= 0 && nr < 9 && nc >= 0 && nc < 9) {
+                    reveal(nr * 9 + nc)
+                  }
+                }
+              }
             }
+          }
+          checkWin()
         }
 
-        // Auto open About
-        setTimeout(() => wm.open('about'), 500);
+        function doGameOver(win) {
+          gameOver = true
+          clearInterval(timerInt)
+          const face = container.querySelector(".mine-face")
+          face.innerText = win ? "😎" : "😵"
+          if (!win) {
+            grid.forEach((c) => {
+              if (c.mine) {
+                c.el.classList.add("revealed", "mine")
+                c.el.innerHTML = "💣"
+              }
+            })
+          }
+        }
 
+        function checkWin() {
+          if (gameOver) return
+          const revealed = grid.filter((c) =>
+            c.el.classList.contains("revealed"),
+          ).length
+          if (revealed === 71) doGameOver(true)
+        }
+
+        function startTimer() {
+          timerInt = setInterval(() => {
+            const timerEl = document.getElementById(`timer-${id}`)
+            if (!timerEl) {
+              clearInterval(timerInt)
+              return
+            }
+            time++
+            timerEl.innerText = String(Math.min(999, time)).padStart(3, "0")
+          }, 1000)
+        }
+
+        window.restartMine = (id) => {
+          clearInterval(timerInt)
+          initMinesweeper(id)
+        }
+
+        render()
+      }
+
+      /* --- OTHER APPS --- */
+      const paintContexts = {}
+      function initPaint(id) {
+        const canvas = document.getElementById(`canvas-${id}`)
+        const ctx = canvas.getContext("2d")
+        paintContexts[id] = { ctx: ctx, color: "black", isDrawing: false }
+        ctx.fillStyle = "white"
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+        canvas.addEventListener("mousedown", (e) => {
+          const p = paintContexts[id]
+          p.isDrawing = true
+          p.ctx.beginPath()
+          p.ctx.moveTo(e.offsetX, e.offsetY)
+        })
+        canvas.addEventListener("mousemove", (e) => {
+          const p = paintContexts[id]
+          if (!p.isDrawing) return
+          p.ctx.lineTo(e.offsetX, e.offsetY)
+          p.ctx.strokeStyle = p.color
+          p.ctx.lineWidth = 2
+          p.ctx.stroke()
+        })
+        canvas.addEventListener(
+          "mouseup",
+          () => (paintContexts[id].isDrawing = false),
+        )
+      }
+      function setPaintColor(id, c) {
+        if (paintContexts[id]) paintContexts[id].color = c
+      }
+      function clearCanvas(id) {
+        const canvas = document.getElementById(`canvas-${id}`)
+        const ctx = canvas.getContext("2d")
+        ctx.fillStyle = "white"
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+      }
+
+      const musicIntervals = {}
+      function initMusic(id) {}
+      function toggleMusic(id) {
+        if (musicIntervals[id]) {
+          clearInterval(musicIntervals[id])
+          delete musicIntervals[id]
+          const bars = document.getElementById(`viz-${id}`).children
+          for (let b of bars) b.style.height = "10%"
+        } else {
+          musicIntervals[id] = setInterval(() => {
+            const viz = document.getElementById(`viz-${id}`)
+            if (!viz) {
+              clearInterval(musicIntervals[id])
+              delete musicIntervals[id]
+              return
+            }
+            const bars = viz.children
+            for (let b of bars)
+              b.style.height = Math.floor(Math.random() * 90) + 10 + "%"
+          }, 100)
+        }
+      }
+
+      // Auto open About
+      setTimeout(() => wm.open("about"), 500)
     </script>
-</body>
+  </body>
 </html>
+
